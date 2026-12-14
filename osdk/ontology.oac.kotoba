@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-apex
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiapexedge.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-14")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-apex")
+  (:iri-base "https://itonami.cloud/ns/itonami-apex-edge#")
+
+  (class :itonami-apex-edge/EdgeWorker
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apex-edge/DomainGovernedArtifact])
+    (:primary-key :itonami-apex-edge/entityId)
+    (:required [:itonami-apex-edge/entityId :itonami-apex-edge/workerName :itonami-apex-edge/hostDomain :itonami-apex-edge/language :itonami-apex-edge/appTreeReferences :itonami-apex-edge/isPublicEdge :itonami-apex-edge/lastDeployedAt])
+    (:invariant "For every EdgeWorker in the apex blueprint, appTreeReferences must equal 0 and no ServiceDependency with reachesAppTree=true may exist in pr")
+    (:meaning "Enforces that no edge worker in the apex repository imports from cloud-itonami-app in production code."))
+
+  (class :itonami-apex-edge/WranglerConfig
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apex-edge/DomainGovernedArtifact])
+    (:primary-key :itonami-apex-edge/entityId)
+    (:required [:itonami-apex-edge/entityId :itonami-apex-edge/configFileName :itonami-apex-edge/configFormat :itonami-apex-edge/accountHash :itonami-apex-edge/isProduction])
+    (:invariant "sharedDependencies across all EdgeWorkers linked to a single RollbackBoundary must be zero.")
+    (:meaning "Guarantees that each edge worker can be rolled back without affecting others."))
+
+  (class :itonami-apex-edge/ServiceDependency
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apex-edge/DomainGovernedArtifact])
+    (:primary-key :itonami-apex-edge/entityId)
+    (:required [:itonami-apex-edge/entityId :itonami-apex-edge/dependencyName :itonami-apex-edge/dependencyType :itonami-apex-edge/reachesAppTree :itonami-apex-edge/isInProductionCode])
+    (:invariant "Each HostDomain must be linked to exactly one EdgeWorker via hostDomainServedBy.")
+    (:meaning "Ensures each itonami.cloud hostname maps to exactly one edge worker."))
+
+  (class :itonami-apex-edge/HostDomain
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apex-edge/DomainGovernedArtifact])
+    (:primary-key :itonami-apex-edge/entityId)
+    (:required [:itonami-apex-edge/entityId :itonami-apex-edge/domainName :itonami-apex-edge/subdomainLabel :itonami-apex-edge/isActive :itonami-apex-edge/registeredAt])
+    (:invariant "isicRev5Code on BlueprintRegistry must match the value declared in blueprint.edn (6310).")
+    (:meaning "Maintains ISIC Rev.5 classification integrity for the apex blueprint."))
+
+  (class :itonami-apex-edge/BlueprintRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apex-edge/DomainGovernedArtifact])
+    (:primary-key :itonami-apex-edge/entityId)
+    (:required [:itonami-apex-edge/entityId :itonami-apex-edge/blueprintId :itonami-apex-edge/isicRev5Code :itonami-apex-edge/domainCategory :itonami-apex-edge/registryEntryDate])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A registry catalog entry for the apex blueprint, classified under ISIC Rev.5."))
+
+  (class :itonami-apex-edge/RollbackBoundary
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apex-edge/DomainGovernedArtifact])
+    (:primary-key :itonami-apex-edge/entityId)
+    (:required [:itonami-apex-edge/entityId :itonami-apex-edge/boundaryScope :itonami-apex-edge/sharedDependencies :itonami-apex-edge/enforcedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The isolation boundary ensuring each edge worker rolls back independently of the others."))
+
+  (relation :itonami-apex-edge/hostDomainServedBy
+    (:from :itonami-apex-edge/HostDomain)
+    (:to :itonami-apex-edge/EdgeWorker)
+    (:foreign-key :itonami-apex-edge/entityId))
+
+  (relation :itonami-apex-edge/wranglerConfigFor
+    (:from :itonami-apex-edge/WranglerConfig)
+    (:to :itonami-apex-edge/EdgeWorker)
+    (:foreign-key :itonami-apex-edge/entityId))
+
+  (relation :itonami-apex-edge/declaresDependency
+    (:from :itonami-apex-edge/EdgeWorker)
+    (:to :itonami-apex-edge/ServiceDependency)
+    (:foreign-key :itonami-apex-edge/entityId))
+
+  (relation :itonami-apex-edge/catalogedInRegistry
+    (:from :itonami-apex-edge/BlueprintRegistry)
+    (:to :itonami-apex-edge/EdgeWorker)
+    (:foreign-key :itonami-apex-edge/entityId))
+
+  (relation :itonami-apex-edge/isolatedByBoundary
+    (:from :itonami-apex-edge/RollbackBoundary)
+    (:to :itonami-apex-edge/EdgeWorker)
+    (:foreign-key :itonami-apex-edge/entityId))
+
+  (action :itonami-apex-edge/promote-to-public-edge
+    (:target :itonami-apex-edge/EdgeWorker)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validate that a worker has zero app-tree references and mark it as public edge."))
+
+  (action :itonami-apex-edge/audit-dependency-boundary
+    (:target :itonami-apex-edge/ServiceDependency)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Check whether a dependency reaches into the app tree and flag violations."))
+
+  (action :itonami-apex-edge/register-host-domain
+    (:target :itonami-apex-edge/HostDomain)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new itonami.cloud hostname and bind it to an edge worker."))
+
+  (action :itonami-apex-edge/validate-rollback-isolation
+    (:target :itonami-apex-edge/RollbackBoundary)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirm that no shared dependencies exist across workers within the boundary."))
+
+  (action :itonami-apex-edge/classify-blueprint-entry
+    (:target :itonami-apex-edge/BlueprintRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign an ISIC Rev.5 classification code to a blueprint registry entry."))
+
+)
