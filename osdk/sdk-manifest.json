@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-apex-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiApex",
+  "ontologySha256": "d67671b65e0b1bc8d334140b70320844d8dfee6a59d27b8dca84c5a7f0357471",
+  "ontologyMetadataSha256": "ce5ca55fc5e3d2e560c5cc2281c659cfeea6eab2c1866db673c79970a27f2f5e",
+  "sdkTreeSha256": "558d557888603d35ba3aa200310e8adca66d5591eb17a0c63e51c08e9bef0de6",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "3224ee4205ffb5a090b8119a1abcf255e3dc5412786f96920d28513244595a76"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "958c316e8f62f9fc93858eef469fa3d84b0722cd3ca588884d569c9c4a37b016"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "47eec08ab15e631696d43c68959604bbb910b6c944d302e9f3f241d72f02daf9"
+    },
+    {
+      "path": "sdk/ontology/actions/auditDependencyBoundary.ts",
+      "sha256": "d6be947365c76b18f77f896d342ef6a0c99672efbcd27b2c84e2ba5efbe7e464"
+    },
+    {
+      "path": "sdk/ontology/actions/classifyBlueprintEntry.ts",
+      "sha256": "7eca310cb762af4afca8eabfe7ebb0056d83488ac1845c1bf30e58a8e133ebd1"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteToPublicEdge.ts",
+      "sha256": "1b96913e2988637a52c37877d14c89a0cc023a99fea1a67cb529ad3b47185942"
+    },
+    {
+      "path": "sdk/ontology/actions/registerHostDomain.ts",
+      "sha256": "23e3ef3b532abfac258171d700665007663b662088756c472cc2097dde94cb7c"
+    },
+    {
+      "path": "sdk/ontology/actions/validateRollbackIsolation.ts",
+      "sha256": "ff6868dc7e07497eab2eed6ace9ab061e732b3280ea33d563b93afabfe18435a"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "8d69118f1a58226dda3bdd70c23d515aadb92f47a32538f60696b0ceb43d6c13"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "233aa2362bade3ab8874234cffdd8093b83da9500af009fdff339497fbf7a32b"
+    },
+    {
+      "path": "sdk/ontology/objects/BlueprintRegistry.ts",
+      "sha256": "7cd808a509d37520a1891ed4bad593c807f6cab5ab2b2c5f62b8b97d93e0239e"
+    },
+    {
+      "path": "sdk/ontology/objects/EdgeWorker.ts",
+      "sha256": "493e40b641eaa32486d12459e66a3a23e94ca6827efa1344e48712a419625bf7"
+    },
+    {
+      "path": "sdk/ontology/objects/HostDomain.ts",
+      "sha256": "8487aa8f76fb530413b3cfd65b24aa6ce058b73b3e3445c649a2e7282c8b623e"
+    },
+    {
+      "path": "sdk/ontology/objects/RollbackBoundary.ts",
+      "sha256": "d532e86408b25bae4b91e52218d0a1d06d5c0ec4236ad223ca0a67afb34c4649"
+    },
+    {
+      "path": "sdk/ontology/objects/ServiceDependency.ts",
+      "sha256": "d1a608c82682f094858e6a96ac8b1cfa03b77c3798409bd3161a6abfffd72261"
+    },
+    {
+      "path": "sdk/ontology/objects/WranglerConfig.ts",
+      "sha256": "3a35d25898954aec15e3d6cec65fab8e1f5f4df241bd825ea8a84d2efab113a7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
