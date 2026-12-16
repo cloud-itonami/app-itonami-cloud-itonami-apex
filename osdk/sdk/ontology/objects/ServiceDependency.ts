@@ -17,15 +17,19 @@ import type {
 
 export namespace ServiceDependency {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dependencyName'
-    | 'dependencyType'
+    | 'crossesAppBoundary'
+    | 'dependencyDepth'
+    | 'detectedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isInProductionCode'
-    | 'reachesAppTree'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceWorker'
+    | 'targetModule'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,21 +41,33 @@ export namespace ServiceDependency {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DependencyName'
+     *   display name: 'CrossesAppBoundary'
      */
-    readonly dependencyName: $PropType['string'] | undefined;
+    readonly crossesAppBoundary: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DependencyType'
+     *   display name: 'DependencyDepth'
      */
-    readonly dependencyType: $PropType['string'] | undefined;
+    readonly dependencyDepth: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DetectedAt'
+     */
+    readonly detectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +95,27 @@ export namespace ServiceDependency {
     /**
      *   property status: active
      *
-     *   display name: 'IsInProductionCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isInProductionCode: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReachesAppTree'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reachesAppTree: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceWorker'
+     */
+    readonly sourceWorker: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetModule'
+     */
+    readonly targetModule: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface ServiceDependency extends $ObjectTypeDefinition {
     strictProps: ServiceDependency.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ServiceDependency';
-    description: 'An external dependency or import declared by an edge worker, tracked to enforce the zero-app-tree-reference invariant.';
+    description: 'A declared dependency edge between workers or external modules, measured for app-tree isolation.';
     displayName: 'Service Dependency';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface ServiceDependency extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       declaringWorker: $ObjectMetadata.Link<EdgeWorker, false>;
@@ -154,21 +182,33 @@ export interface ServiceDependency extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DependencyName'
+       *   display name: 'CrossesAppBoundary'
        */
-      dependencyName: $PropertyDef<'string', 'nullable', 'single'>;
+      crossesAppBoundary: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DependencyType'
+       *   display name: 'DependencyDepth'
        */
-      dependencyType: $PropertyDef<'string', 'nullable', 'single'>;
+      dependencyDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DetectedAt'
+       */
+      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +236,27 @@ export interface ServiceDependency extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsInProductionCode'
+       *   display name: 'OntologyVerificationState'
        */
-      isInProductionCode: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReachesAppTree'
+       *   display name: 'RepositoryAnchorId'
        */
-      reachesAppTree: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceWorker'
+       */
+      sourceWorker: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetModule'
+       */
+      targetModule: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

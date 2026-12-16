@@ -17,6 +17,12 @@ export namespace validateRollbackIsolation {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -28,12 +34,6 @@ export namespace validateRollbackIsolation {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    enforcedAt: {
-      displayName: 'EnforcedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,11 +53,35 @@ export namespace validateRollbackIsolation {
       nullable: false;
       type: 'string';
     };
-    sharedDependencies: {
-      displayName: 'SharedDependencies';
+    isolationVerified: {
+      displayName: 'IsolationVerified';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'boolean';
+    };
+    lastAuditAt: {
+      displayName: 'LastAuditAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rollbackLatencyMs: {
+      displayName: 'RollbackLatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -74,16 +98,16 @@ export namespace validateRollbackIsolation {
   };
 
   /**
-   * Confirm that no shared dependencies exist across workers within the boundary.
+   * Runs a dry-run rollback for the target worker and verifies that no sibling workers or app-tree modules are affected.
    */
   export interface Params {
     readonly boundaryScope: ActionParam.PrimitiveType<'string'>;
 
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly enforcedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -91,7 +115,15 @@ export namespace validateRollbackIsolation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sharedDependencies: ActionParam.PrimitiveType<'integer'>;
+    readonly isolationVerified: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly lastAuditAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rollbackLatencyMs?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +133,7 @@ export namespace validateRollbackIsolation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Confirm that no shared dependencies exist across workers within the boundary.
+     * Runs a dry-run rollback for the target worker and verifies that no sibling workers or app-tree modules are affected.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateRollbackIsolation.Params,
@@ -116,27 +148,31 @@ export namespace validateRollbackIsolation {
 }
 
 /**
- * Confirm that no shared dependencies exist across workers within the boundary.
+ * Runs a dry-run rollback for the target worker and verifies that no sibling workers or app-tree modules are affected.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} boundaryScope
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} enforcedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} sharedDependencies
+ * @param {ActionParam.PrimitiveType<"boolean">} isolationVerified
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastAuditAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [rollbackLatencyMs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateRollbackIsolation extends ActionDefinition<validateRollbackIsolation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateRollbackIsolation';
-    description: 'Confirm that no shared dependencies exist across workers within the boundary.';
+    description: 'Runs a dry-run rollback for the target worker and verifies that no sibling workers or app-tree modules are affected.';
     displayName: 'Validate Rollback Isolation';
     modifiedEntities: {
       RollbackBoundary: {

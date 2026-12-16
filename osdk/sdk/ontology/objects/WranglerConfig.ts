@@ -17,41 +17,39 @@ import type {
 
 export namespace WranglerConfig {
   export type PropertyKeys =
-    | 'accountHash'
-    | 'configFileName'
-    | 'configFormat'
+    | 'canonicalTargetId'
+    | 'configPath'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProduction'
+    | 'hasSecretBindings'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routeCount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerName';
 
   export interface Links {
-    readonly configuringWorkers: EdgeWorker.ObjectSet;
+    readonly targetWorker: $SingleLinkAccessor<EdgeWorker>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccountHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly accountHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConfigFileName'
+     *   display name: 'ConfigPath'
      */
-    readonly configFileName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConfigFormat'
-     */
-    readonly configFormat: $PropType['string'] | undefined;
+    readonly configPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +83,33 @@ export namespace WranglerConfig {
     /**
      *   property status: active
      *
-     *   display name: 'IsProduction'
+     *   display name: 'HasSecretBindings'
      */
-    readonly isProduction: $PropType['boolean'] | undefined;
+    readonly hasSecretBindings: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastModifiedAt'
+     */
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RouteCount'
+     */
+    readonly routeCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +122,12 @@ export namespace WranglerConfig {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerName'
+     */
+    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,8 +158,8 @@ export interface WranglerConfig extends $ObjectTypeDefinition {
     strictProps: WranglerConfig.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WranglerConfig';
-    description: "The wrangler configuration file (wrangler.toml or wrangler.jsonc) that governs a single edge worker's deployment.";
-    displayName: 'Wrangler Configuration';
+    description: 'A Cloudflare Wrangler configuration file governing deployment targets, routes, and bindings for an edge worker.';
+    displayName: 'Wrangler Config';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +167,13 @@ export interface WranglerConfig extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      configuringWorkers: $ObjectMetadata.Link<EdgeWorker, true>;
+      targetWorker: $ObjectMetadata.Link<EdgeWorker, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +182,15 @@ export interface WranglerConfig extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AccountHash'
+       *   display name: 'CanonicalTargetId'
        */
-      accountHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConfigFileName'
+       *   display name: 'ConfigPath'
        */
-      configFileName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConfigFormat'
-       */
-      configFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      configPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +224,33 @@ export interface WranglerConfig extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProduction'
+       *   display name: 'HasSecretBindings'
        */
-      isProduction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasSecretBindings: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastModifiedAt'
+       */
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RouteCount'
+       */
+      routeCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +263,12 @@ export interface WranglerConfig extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerName'
+       */
+      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WranglerConfig';
     status: 'ACTIVE';

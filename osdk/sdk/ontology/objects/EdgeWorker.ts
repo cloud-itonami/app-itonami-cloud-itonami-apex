@@ -2,10 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { HostDomain } from './HostDomain.js';
-import type { WranglerConfig } from './WranglerConfig.js';
 import type { ServiceDependency } from './ServiceDependency.js';
-import type { BlueprintRegistry } from './BlueprintRegistry.js';
 import type { RollbackBoundary } from './RollbackBoundary.js';
+import type { WranglerConfig } from './WranglerConfig.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,35 +20,42 @@ import type {
 
 export namespace EdgeWorker {
   export type PropertyKeys =
-    | 'appTreeReferences'
+    | 'appReferences'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hostDomain'
-    | 'isPublicEdge'
-    | 'language'
     | 'lastDeployedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rollbackIndependent'
+    | 'sourcePath'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerName';
 
   export interface Links {
     readonly declaredDependencies: ServiceDependency.ObjectSet;
-    readonly hostDomainRef1: $SingleLinkAccessor<HostDomain>;
-    readonly registryEntry: $SingleLinkAccessor<BlueprintRegistry>;
-    readonly rollbackBoundary: $SingleLinkAccessor<RollbackBoundary>;
-    readonly wranglerConfig: $SingleLinkAccessor<WranglerConfig>;
+    readonly rollbackBoundaries: RollbackBoundary.ObjectSet;
+    readonly servingHostDomain: $SingleLinkAccessor<HostDomain>;
+    readonly wranglerConfigs: WranglerConfig.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppTreeReferences'
+     *   display name: 'AppReferences'
      */
-    readonly appTreeReferences: $PropType['integer'] | undefined;
+    readonly appReferences: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +89,33 @@ export namespace EdgeWorker {
     /**
      *   property status: active
      *
-     *   display name: 'HostDomain'
-     */
-    readonly hostDomain: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsPublicEdge'
-     */
-    readonly isPublicEdge: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Language'
-     */
-    readonly language: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastDeployedAt'
      */
     readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackIndependent'
+     */
+    readonly rollbackIndependent: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourcePath'
+     */
+    readonly sourcePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -152,7 +164,7 @@ export interface EdgeWorker extends $ObjectTypeDefinition {
     strictProps: EdgeWorker.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgeWorker';
-    description: 'A Cloudflare Worker deployed on a real itonami.cloud hostname, owning its own wrangler config and dependencies.';
+    description: 'A Cloudflare Worker deployed at the public edge of the itonami surface, with zero references into the app tree.';
     displayName: 'Edge Worker';
     icon: {
       type: 'blueprint';
@@ -161,17 +173,16 @@ export interface EdgeWorker extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       declaredDependencies: $ObjectMetadata.Link<ServiceDependency, true>;
-      hostDomainRef1: $ObjectMetadata.Link<HostDomain, false>;
-      registryEntry: $ObjectMetadata.Link<BlueprintRegistry, false>;
-      rollbackBoundary: $ObjectMetadata.Link<RollbackBoundary, false>;
-      wranglerConfig: $ObjectMetadata.Link<WranglerConfig, false>;
+      rollbackBoundaries: $ObjectMetadata.Link<RollbackBoundary, true>;
+      servingHostDomain: $ObjectMetadata.Link<HostDomain, false>;
+      wranglerConfigs: $ObjectMetadata.Link<WranglerConfig, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -180,9 +191,15 @@ export interface EdgeWorker extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppTreeReferences'
+       *   display name: 'AppReferences'
        */
-      appTreeReferences: $PropertyDef<'integer', 'nullable', 'single'>;
+      appReferences: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +233,33 @@ export interface EdgeWorker extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HostDomain'
-       */
-      hostDomain: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsPublicEdge'
-       */
-      isPublicEdge: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Language'
-       */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastDeployedAt'
        */
       lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackIndependent'
+       */
+      rollbackIndependent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourcePath'
+       */
+      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

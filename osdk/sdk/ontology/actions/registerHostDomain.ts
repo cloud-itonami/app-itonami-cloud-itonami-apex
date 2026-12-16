@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerHostDomain {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    domainName: {
-      displayName: 'DomainName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,22 +47,40 @@ export namespace registerHostDomain {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    hostname: {
+      displayName: 'Hostname';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    isPublic: {
+      displayName: 'IsPublic';
+      multiplicity: false;
+      nullable: true;
       type: 'boolean';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    language: {
+      displayName: 'Language';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    provisionedAt: {
+      displayName: 'ProvisionedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    subdomainLabel: {
-      displayName: 'SubdomainLabel';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,15 +95,21 @@ export namespace registerHostDomain {
       nullable: false;
       type: 'string';
     };
+    workerName: {
+      displayName: 'WorkerName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Register a new itonami.cloud hostname and bind it to an edge worker.
+   * Registers a new hostname under the apex edge, binding it to a specific Cloudflare Worker and verifying zero app-tree references.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly domainName: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,21 +119,29 @@ export namespace registerHostDomain {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly hostname: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isPublic?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly subdomainLabel: ActionParam.PrimitiveType<'string'>;
+    readonly language: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly provisionedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new itonami.cloud hostname and bind it to an edge worker.
+     * Registers a new hostname under the apex edge, binding it to a specific Cloudflare Worker and verifying zero app-tree references.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerHostDomain.Params,
@@ -124,28 +156,32 @@ export namespace registerHostDomain {
 }
 
 /**
- * Register a new itonami.cloud hostname and bind it to an edge worker.
+ * Registers a new hostname under the apex edge, binding it to a specific Cloudflare Worker and verifying zero app-tree references.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} domainName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
- * @param {ActionParam.PrimitiveType<"string">} subdomainLabel
+ * @param {ActionParam.PrimitiveType<"string">} hostname
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublic]
+ * @param {ActionParam.PrimitiveType<"string">} language
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [provisionedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface registerHostDomain extends ActionDefinition<registerHostDomain.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerHostDomain';
-    description: 'Register a new itonami.cloud hostname and bind it to an edge worker.';
+    description: 'Registers a new hostname under the apex edge, binding it to a specific Cloudflare Worker and verifying zero app-tree references.';
     displayName: 'Register Host Domain';
     modifiedEntities: {
       HostDomain: {

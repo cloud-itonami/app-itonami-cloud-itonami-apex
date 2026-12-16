@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BlueprintRegistry,
   EdgeWorker,
+  RepositoryAnchor,
   HostDomain,
+  SekaiShushuDomain,
   RollbackBoundary,
   ServiceDependency,
   WranglerConfig,

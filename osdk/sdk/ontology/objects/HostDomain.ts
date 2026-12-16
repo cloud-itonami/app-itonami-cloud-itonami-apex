@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EdgeWorker } from './EdgeWorker.js';
+import type { BlueprintRegistry } from './BlueprintRegistry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +18,40 @@ import type {
 
 export namespace HostDomain {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'registeredAt'
-    | 'subdomainLabel'
+    | 'hostname'
+    | 'isPublic'
+    | 'language'
+    | 'ontologyVerificationState'
+    | 'provisionedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerName';
 
   export interface Links {
-    readonly servingWorkers: EdgeWorker.ObjectSet;
+    readonly coveringBlueprint: $SingleLinkAccessor<BlueprintRegistry>;
+    readonly servedWorkers: EdgeWorker.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DomainName'
+     *   display name: 'CreatedAt'
      */
-    readonly domainName: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +79,39 @@ export namespace HostDomain {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'Hostname'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly hostname: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'IsPublic'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly isPublic: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubdomainLabel'
+     *   display name: 'Language'
      */
-    readonly subdomainLabel: $PropType['string'] | undefined;
+    readonly language: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProvisionedAt'
+     */
+    readonly provisionedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +124,12 @@ export namespace HostDomain {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerName'
+     */
+    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +160,7 @@ export interface HostDomain extends $ObjectTypeDefinition {
     strictProps: HostDomain.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HostDomain';
-    description: 'A real itonami.cloud hostname owned by exactly one edge worker.';
+    description: 'A real hostname owned by the apex edge workers, such as agent.itonami.cloud or hooks.itonami.cloud.';
     displayName: 'Host Domain';
     icon: {
       type: 'blueprint';
@@ -139,13 +169,14 @@ export interface HostDomain extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servingWorkers: $ObjectMetadata.Link<EdgeWorker, true>;
+      coveringBlueprint: $ObjectMetadata.Link<BlueprintRegistry, false>;
+      servedWorkers: $ObjectMetadata.Link<EdgeWorker, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +185,15 @@ export interface HostDomain extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DomainName'
+       *   display name: 'CreatedAt'
        */
-      domainName: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +221,39 @@ export interface HostDomain extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'Hostname'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hostname: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'IsPublic'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubdomainLabel'
+       *   display name: 'Language'
        */
-      subdomainLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      language: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProvisionedAt'
+       */
+      provisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +266,12 @@ export interface HostDomain extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerName'
+       */
+      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.HostDomain';
     status: 'ACTIVE';

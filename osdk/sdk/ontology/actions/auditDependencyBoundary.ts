@@ -11,23 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace auditDependencyBoundary {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    dependencyName: {
-      displayName: 'DependencyName';
+    crossesAppBoundary: {
+      displayName: 'CrossesAppBoundary';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'boolean';
     };
-    dependencyType: {
-      displayName: 'DependencyType';
+    dependencyDepth: {
+      displayName: 'DependencyDepth';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'integer';
+    };
+    detectedAt: {
+      displayName: 'DetectedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,17 +65,29 @@ export namespace auditDependencyBoundary {
       nullable: false;
       type: 'string';
     };
-    isInProductionCode: {
-      displayName: 'IsInProductionCode';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    reachesAppTree: {
-      displayName: 'ReachesAppTree';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceWorker: {
+      displayName: 'SourceWorker';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'string';
+    };
+    targetModule: {
+      displayName: 'TargetModule';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +104,18 @@ export namespace auditDependencyBoundary {
   };
 
   /**
-   * Check whether a dependency reaches into the app tree and flag violations.
+   * Scans a worker's import graph and records whether any dependency crosses the app boundary, flagging violations.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly dependencyName: ActionParam.PrimitiveType<'string'>;
+    readonly crossesAppBoundary: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly dependencyType: ActionParam.PrimitiveType<'string'>;
+    readonly dependencyDepth?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly detectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,9 +125,13 @@ export namespace auditDependencyBoundary {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isInProductionCode?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reachesAppTree: ActionParam.PrimitiveType<'boolean'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceWorker: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetModule: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace auditDependencyBoundary {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Check whether a dependency reaches into the app tree and flag violations.
+     * Scans a worker's import graph and records whether any dependency crosses the app boundary, flagging violations.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: auditDependencyBoundary.Params,
@@ -124,28 +156,32 @@ export namespace auditDependencyBoundary {
 }
 
 /**
- * Check whether a dependency reaches into the app tree and flag violations.
+ * Scans a worker's import graph and records whether any dependency crosses the app boundary, flagging violations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} dependencyName
- * @param {ActionParam.PrimitiveType<"string">} dependencyType
+ * @param {ActionParam.PrimitiveType<"boolean">} crossesAppBoundary
+ * @param {ActionParam.PrimitiveType<"integer">} [dependencyDepth]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [detectedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isInProductionCode]
- * @param {ActionParam.PrimitiveType<"boolean">} reachesAppTree
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceWorker
+ * @param {ActionParam.PrimitiveType<"string">} targetModule
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface auditDependencyBoundary extends ActionDefinition<auditDependencyBoundary.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'auditDependencyBoundary';
-    description: 'Check whether a dependency reaches into the app tree and flag violations.';
+    description: "Scans a worker's import graph and records whether any dependency crosses the app boundary, flagging violations.";
     displayName: 'Audit Dependency Boundary';
     modifiedEntities: {
       ServiceDependency: {

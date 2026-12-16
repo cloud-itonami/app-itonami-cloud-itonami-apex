@@ -2,7 +2,7 @@
   "actionTypes": {
     "audit-dependency-boundary": {
       "apiName": "audit-dependency-boundary",
-      "description": "Check whether a dependency reaches into the app tree and flag violations.",
+      "description": "Scans a worker's import graph and records whether any dependency crosses the app boundary, flagging violations.",
       "displayName": "Audit Dependency Boundary",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,22 +29,31 @@
           "required": true,
           "typeClasses": []
         },
-        "dependencyName": {
+        "crossesAppBoundary": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "DependencyName",
+          "displayName": "CrossesAppBoundary",
           "required": true,
           "typeClasses": []
         },
-        "dependencyType": {
+        "dependencyDepth": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "DependencyType",
-          "required": true,
+          "displayName": "DependencyDepth",
+          "required": false,
+          "typeClasses": []
+        },
+        "detectedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DetectedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -118,21 +136,39 @@
             }
           }
         },
-        "isInProductionCode": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsInProductionCode",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "reachesAppTree": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReachesAppTree",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceWorker": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceWorker",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetModule": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetModule",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +196,7 @@
     },
     "classify-blueprint-entry": {
       "apiName": "classify-blueprint-entry",
-      "description": "Assign an ISIC Rev.5 classification code to a blueprint registry entry.",
+      "description": "Assigns or updates the ISIC Rev.5 classification and domain category for a blueprint registry entry.",
       "displayName": "Classify Blueprint Entry",
       "operations": [
         {
@@ -178,6 +214,24 @@
           "required": true,
           "typeClasses": []
         },
+        "blueprintName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BlueprintName",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -193,332 +247,7 @@
           },
           "description": "",
           "displayName": "DomainCategory",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isicRev5Code": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IsicRev5Code",
-          "required": true,
-          "typeClasses": []
-        },
-        "registryEntryDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "RegistryEntryDate",
           "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.classify-blueprint-entry",
-      "status": "ACTIVE"
-    },
-    "promote-to-public-edge": {
-      "apiName": "promote-to-public-edge",
-      "description": "Validate that a worker has zero app-tree references and mark it as public edge.",
-      "displayName": "Promote to Public Edge",
-      "operations": [
-        {
-          "objectTypeApiName": "EdgeWorker",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "appTreeReferences": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AppTreeReferences",
-          "required": false,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "hostDomain": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "HostDomain",
-          "required": true,
-          "typeClasses": []
-        },
-        "isPublicEdge": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublicEdge",
-          "required": false,
-          "typeClasses": []
-        },
-        "language": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Language",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastDeployedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastDeployedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        },
-        "workerName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkerName",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.promote-to-public-edge",
-      "status": "ACTIVE"
-    },
-    "register-host-domain": {
-      "apiName": "register-host-domain",
-      "description": "Register a new itonami.cloud hostname and bind it to an edge worker.",
-      "displayName": "Register Host Domain",
-      "operations": [
-        {
-          "objectTypeApiName": "HostDomain",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "domainName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DomainName",
-          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -607,7 +336,25 @@
           },
           "description": "",
           "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "isicRev5Code": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "IsicRev5Code",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "registeredAt": {
@@ -619,13 +366,13 @@
           "required": false,
           "typeClasses": []
         },
-        "subdomainLabel": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SubdomainLabel",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -647,27 +394,36 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.register-host-domain",
+      "rid": "ri.action.classify-blueprint-entry",
       "status": "ACTIVE"
     },
-    "validate-rollback-isolation": {
-      "apiName": "validate-rollback-isolation",
-      "description": "Confirm that no shared dependencies exist across workers within the boundary.",
-      "displayName": "Validate Rollback Isolation",
+    "promote-to-public-edge": {
+      "apiName": "promote-to-public-edge",
+      "description": "Promotes a validated edge worker to the public itonami.cloud surface, assigning a hostname and enabling traffic routing.",
+      "displayName": "Promote to Public Edge",
       "operations": [
         {
-          "objectTypeApiName": "RollbackBoundary",
+          "objectTypeApiName": "EdgeWorker",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "boundaryScope": {
+        "appReferences": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AppReferences",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BoundaryScope",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -685,15 +441,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "enforcedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EnforcedAt",
           "required": true,
           "typeClasses": []
         },
@@ -768,13 +515,437 @@
             }
           }
         },
-        "sharedDependencies": {
+        "lastDeployedAt": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "SharedDependencies",
+          "displayName": "LastDeployedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rollbackIndependent": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "RollbackIndependent",
           "required": true,
+          "typeClasses": []
+        },
+        "sourcePath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourcePath",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "workerName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkerName",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.promote-to-public-edge",
+      "status": "ACTIVE"
+    },
+    "register-host-domain": {
+      "apiName": "register-host-domain",
+      "description": "Registers a new hostname under the apex edge, binding it to a specific Cloudflare Worker and verifying zero app-tree references.",
+      "displayName": "Register Host Domain",
+      "operations": [
+        {
+          "objectTypeApiName": "HostDomain",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "hostname": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Hostname",
+          "required": true,
+          "typeClasses": []
+        },
+        "isPublic": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsPublic",
+          "required": false,
+          "typeClasses": []
+        },
+        "language": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Language",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provisionedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProvisionedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "workerName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkerName",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-host-domain",
+      "status": "ACTIVE"
+    },
+    "validate-rollback-isolation": {
+      "apiName": "validate-rollback-isolation",
+      "description": "Runs a dry-run rollback for the target worker and verifies that no sibling workers or app-tree modules are affected.",
+      "displayName": "Validate Rollback Isolation",
+      "operations": [
+        {
+          "objectTypeApiName": "RollbackBoundary",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "boundaryScope": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BoundaryScope",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isolationVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsolationVerified",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastAuditAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastAuditAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rollbackLatencyMs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "RollbackLatencyMs",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -802,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-apex under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BlueprintRegistry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -921,11 +1084,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "catalogedWorkers",
+          "apiName": "coveredHostDomains",
           "cardinality": "MANY",
-          "displayName": "catalogedWorkers",
-          "linkTypeRid": "ri.BlueprintRegistry.cataloged-in-registry.EdgeWorker",
-          "objectTypeApiName": "EdgeWorker",
+          "displayName": "coveredHostDomains",
+          "linkTypeRid": "ri.BlueprintRegistry.blueprint-registry-covers-host-domain.HostDomain",
+          "objectTypeApiName": "HostDomain",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.apex-edge-hosting-to-repository-anchor.BlueprintRegistry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.apex-edge-hosting-to-canonical-parent.BlueprintRegistry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -933,8 +1114,8 @@
         "aliases": [],
         "apiName": "BlueprintRegistry",
         "datasources": [],
-        "description": "A registry catalog entry for the apex blueprint, classified under ISIC Rev.5.",
-        "displayName": "Blueprint Registry Entry",
+        "description": "A registered blueprint entry in the itonami-lib blueprint.edn catalog, classified by ISIC Rev.5 code and domain.",
+        "displayName": "Blueprint Registry",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -949,6 +1130,30 @@
             },
             "displayName": "BlueprintId",
             "rid": "ri.BlueprintRegistry.blueprintId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "blueprintName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BlueprintName",
+            "rid": "ri.BlueprintRegistry.blueprintName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BlueprintRegistry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1027,6 +1232,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.BlueprintRegistry.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "isicRev5Code": {
             "dataType": {
               "type": "string"
@@ -1039,12 +1256,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registryEntryDate": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BlueprintRegistry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegistryEntryDate",
-            "rid": "ri.BlueprintRegistry.registryEntryDate",
+            "displayName": "RegisteredAt",
+            "rid": "ri.BlueprintRegistry.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BlueprintRegistry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1085,7 +1326,7 @@
     "EdgeWorker": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1094,47 +1335,36 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostDomainRef1",
+          "apiName": "servingHostDomain",
           "cardinality": "ONE",
-          "displayName": "hostDomainRef1",
+          "displayName": "servingHostDomain",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HostDomain.host-domain-served-by.EdgeWorker",
+          "linkTypeRid": "ri.HostDomain.host-domain-serves-worker.EdgeWorker",
           "objectTypeApiName": "HostDomain",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "wranglerConfig",
-          "cardinality": "ONE",
-          "displayName": "wranglerConfig",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WranglerConfig.wrangler-config-for.EdgeWorker",
-          "objectTypeApiName": "WranglerConfig",
           "status": "ACTIVE"
         },
         {
           "apiName": "declaredDependencies",
           "cardinality": "MANY",
           "displayName": "declaredDependencies",
-          "linkTypeRid": "ri.EdgeWorker.declares-dependency.ServiceDependency",
+          "linkTypeRid": "ri.EdgeWorker.edge-worker-declares-dependency.ServiceDependency",
           "objectTypeApiName": "ServiceDependency",
           "status": "ACTIVE"
         },
         {
-          "apiName": "registryEntry",
-          "cardinality": "ONE",
-          "displayName": "registryEntry",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BlueprintRegistry.cataloged-in-registry.EdgeWorker",
-          "objectTypeApiName": "BlueprintRegistry",
+          "apiName": "rollbackBoundaries",
+          "cardinality": "MANY",
+          "displayName": "rollbackBoundaries",
+          "linkTypeRid": "ri.EdgeWorker.edge-worker-has-rollback-boundary.RollbackBoundary",
+          "objectTypeApiName": "RollbackBoundary",
           "status": "ACTIVE"
         },
         {
-          "apiName": "rollbackBoundary",
-          "cardinality": "ONE",
-          "displayName": "rollbackBoundary",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RollbackBoundary.isolated-by-boundary.EdgeWorker",
-          "objectTypeApiName": "RollbackBoundary",
+          "apiName": "wranglerConfigs",
+          "cardinality": "MANY",
+          "displayName": "wranglerConfigs",
+          "linkTypeRid": "ri.EdgeWorker.edge-worker-uses-wrangler-config.WranglerConfig",
+          "objectTypeApiName": "WranglerConfig",
           "status": "ACTIVE"
         }
       ],
@@ -1142,7 +1372,7 @@
         "aliases": [],
         "apiName": "EdgeWorker",
         "datasources": [],
-        "description": "A Cloudflare Worker deployed on a real itonami.cloud hostname, owning its own wrangler config and dependencies.",
+        "description": "A Cloudflare Worker deployed at the public edge of the itonami surface, with zero references into the app tree.",
         "displayName": "Edge Worker",
         "icon": {
           "color": "#2D72D2",
@@ -1152,12 +1382,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "appTreeReferences": {
+          "appReferences": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "AppTreeReferences",
-            "rid": "ri.EdgeWorker.appTreeReferences",
+            "displayName": "AppReferences",
+            "rid": "ri.EdgeWorker.appReferences",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EdgeWorker.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1224,48 +1466,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hostDomain": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "HostDomain",
-            "rid": "ri.EdgeWorker.hostDomain",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isPublicEdge": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPublicEdge",
-            "rid": "ri.EdgeWorker.isPublicEdge",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "language": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Language",
-            "rid": "ri.EdgeWorker.language",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastDeployedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "LastDeployedAt",
             "rid": "ri.EdgeWorker.lastDeployedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EdgeWorker.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EdgeWorker.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rollbackIndependent": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RollbackIndependent",
+            "rid": "ri.EdgeWorker.rollbackIndependent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourcePath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourcePath",
+            "rid": "ri.EdgeWorker.sourcePath",
             "status": {
               "type": "active"
             },
@@ -1318,7 +1572,7 @@
     "HostDomain": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1327,11 +1581,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingWorkers",
+          "apiName": "servedWorkers",
           "cardinality": "MANY",
-          "displayName": "servingWorkers",
-          "linkTypeRid": "ri.HostDomain.host-domain-served-by.EdgeWorker",
+          "displayName": "servedWorkers",
+          "linkTypeRid": "ri.HostDomain.host-domain-serves-worker.EdgeWorker",
           "objectTypeApiName": "EdgeWorker",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "coveringBlueprint",
+          "cardinality": "ONE",
+          "displayName": "coveringBlueprint",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BlueprintRegistry.blueprint-registry-covers-host-domain.HostDomain",
+          "objectTypeApiName": "BlueprintRegistry",
           "status": "ACTIVE"
         }
       ],
@@ -1339,7 +1602,7 @@
         "aliases": [],
         "apiName": "HostDomain",
         "datasources": [],
-        "description": "A real itonami.cloud hostname owned by exactly one edge worker.",
+        "description": "A real hostname owned by the apex edge workers, such as agent.itonami.cloud or hooks.itonami.cloud.",
         "displayName": "Host Domain",
         "icon": {
           "color": "#2D72D2",
@@ -1349,24 +1612,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.HostDomain.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HostDomain.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "domainName": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DomainName",
-            "rid": "ri.HostDomain.domainName",
+            "displayName": "CreatedAt",
+            "rid": "ri.HostDomain.createdAt",
             "status": {
               "type": "active"
             },
@@ -1421,36 +1684,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.HostDomain.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "registeredAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "RegisteredAt",
-            "rid": "ri.HostDomain.registeredAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "subdomainLabel": {
+          "hostname": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SubdomainLabel",
-            "rid": "ri.HostDomain.subdomainLabel",
+            "displayName": "Hostname",
+            "rid": "ri.HostDomain.hostname",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isPublic": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsPublic",
+            "rid": "ri.HostDomain.isPublic",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "language": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Language",
+            "rid": "ri.HostDomain.language",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HostDomain.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "provisionedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ProvisionedAt",
+            "rid": "ri.HostDomain.provisionedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HostDomain.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1480,6 +1779,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workerName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkerName",
+            "rid": "ri.HostDomain.workerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.HostDomain",
@@ -1491,7 +1802,7 @@
     "RollbackBoundary": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1500,10 +1811,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "isolatedWorkers",
-          "cardinality": "MANY",
-          "displayName": "isolatedWorkers",
-          "linkTypeRid": "ri.RollbackBoundary.isolated-by-boundary.EdgeWorker",
+          "apiName": "guardedWorker",
+          "cardinality": "ONE",
+          "displayName": "guardedWorker",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.EdgeWorker.edge-worker-has-rollback-boundary.RollbackBoundary",
           "objectTypeApiName": "EdgeWorker",
           "status": "ACTIVE"
         }
@@ -1512,7 +1824,7 @@
         "aliases": [],
         "apiName": "RollbackBoundary",
         "datasources": [],
-        "description": "The isolation boundary ensuring each edge worker rolls back independently of the others.",
+        "description": "An isolation boundary ensuring a worker can roll back without affecting sibling workers or the app tree.",
         "displayName": "Rollback Boundary",
         "icon": {
           "color": "#2D72D2",
@@ -1528,6 +1840,18 @@
             },
             "displayName": "BoundaryScope",
             "rid": "ri.RollbackBoundary.boundaryScope",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RollbackBoundary.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1552,18 +1876,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.RollbackBoundary.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "enforcedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EnforcedAt",
-            "rid": "ri.RollbackBoundary.enforcedAt",
             "status": {
               "type": "active"
             },
@@ -1606,12 +1918,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sharedDependencies": {
+          "isolationVerified": {
             "dataType": {
-              "type": "integer"
+              "type": "boolean"
             },
-            "displayName": "SharedDependencies",
-            "rid": "ri.RollbackBoundary.sharedDependencies",
+            "displayName": "IsolationVerified",
+            "rid": "ri.RollbackBoundary.isolationVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastAuditAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastAuditAt",
+            "rid": "ri.RollbackBoundary.lastAuditAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RollbackBoundary.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RollbackBoundary.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rollbackLatencyMs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "RollbackLatencyMs",
+            "rid": "ri.RollbackBoundary.rollbackLatencyMs",
             "status": {
               "type": "active"
             },
@@ -1652,7 +2012,7 @@
     "ServiceDependency": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1665,7 +2025,7 @@
           "cardinality": "ONE",
           "displayName": "declaringWorker",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EdgeWorker.declares-dependency.ServiceDependency",
+          "linkTypeRid": "ri.EdgeWorker.edge-worker-declares-dependency.ServiceDependency",
           "objectTypeApiName": "EdgeWorker",
           "status": "ACTIVE"
         }
@@ -1674,7 +2034,7 @@
         "aliases": [],
         "apiName": "ServiceDependency",
         "datasources": [],
-        "description": "An external dependency or import declared by an edge worker, tracked to enforce the zero-app-tree-reference invariant.",
+        "description": "A declared dependency edge between workers or external modules, measured for app-tree isolation.",
         "displayName": "Service Dependency",
         "icon": {
           "color": "#2D72D2",
@@ -1684,6 +2044,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ServiceDependency.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1696,24 +2068,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dependencyName": {
+          "crossesAppBoundary": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "DependencyName",
-            "rid": "ri.ServiceDependency.dependencyName",
+            "displayName": "CrossesAppBoundary",
+            "rid": "ri.ServiceDependency.crossesAppBoundary",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dependencyType": {
+          "dependencyDepth": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "DependencyType",
-            "rid": "ri.ServiceDependency.dependencyType",
+            "displayName": "DependencyDepth",
+            "rid": "ri.ServiceDependency.dependencyDepth",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "detectedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DetectedAt",
+            "rid": "ri.ServiceDependency.detectedAt",
             "status": {
               "type": "active"
             },
@@ -1768,24 +2152,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isInProductionCode": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsInProductionCode",
-            "rid": "ri.ServiceDependency.isInProductionCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ServiceDependency.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reachesAppTree": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "ReachesAppTree",
-            "rid": "ri.ServiceDependency.reachesAppTree",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ServiceDependency.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceWorker": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceWorker",
+            "rid": "ri.ServiceDependency.sourceWorker",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetModule": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetModule",
+            "rid": "ri.ServiceDependency.targetModule",
             "status": {
               "type": "active"
             },
@@ -1826,7 +2234,7 @@
     "WranglerConfig": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1835,10 +2243,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "configuringWorkers",
-          "cardinality": "MANY",
-          "displayName": "configuringWorkers",
-          "linkTypeRid": "ri.WranglerConfig.wrangler-config-for.EdgeWorker",
+          "apiName": "targetWorker",
+          "cardinality": "ONE",
+          "displayName": "targetWorker",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.EdgeWorker.edge-worker-uses-wrangler-config.WranglerConfig",
           "objectTypeApiName": "EdgeWorker",
           "status": "ACTIVE"
         }
@@ -1847,8 +2256,8 @@
         "aliases": [],
         "apiName": "WranglerConfig",
         "datasources": [],
-        "description": "The wrangler configuration file (wrangler.toml or wrangler.jsonc) that governs a single edge worker's deployment.",
-        "displayName": "Wrangler Configuration",
+        "description": "A Cloudflare Wrangler configuration file governing deployment targets, routes, and bindings for an edge worker.",
+        "displayName": "Wrangler Config",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1857,36 +2266,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "accountHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccountHash",
-            "rid": "ri.WranglerConfig.accountHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WranglerConfig.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "configFileName": {
+          "configPath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConfigFileName",
-            "rid": "ri.WranglerConfig.configFileName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "configFormat": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ConfigFormat",
-            "rid": "ri.WranglerConfig.configFormat",
+            "displayName": "ConfigPath",
+            "rid": "ri.WranglerConfig.configPath",
             "status": {
               "type": "active"
             },
@@ -1953,12 +2350,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isProduction": {
+          "hasSecretBindings": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsProduction",
-            "rid": "ri.WranglerConfig.isProduction",
+            "displayName": "HasSecretBindings",
+            "rid": "ri.WranglerConfig.hasSecretBindings",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastModifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModifiedAt",
+            "rid": "ri.WranglerConfig.lastModifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WranglerConfig.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WranglerConfig.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routeCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RouteCount",
+            "rid": "ri.WranglerConfig.routeCount",
             "status": {
               "type": "active"
             },
@@ -1988,6 +2433,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workerName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkerName",
+            "rid": "ri.WranglerConfig.workerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.WranglerConfig",
@@ -1995,54 +2452,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "apexEdgeHostingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "apexEdgeHostingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.apex-edge-hosting-to-repository-anchor.BlueprintRegistry",
+          "objectTypeApiName": "BlueprintRegistry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "apexEdgeHostingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "apexEdgeHostingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.apex-edge-hosting-to-canonical-parent.BlueprintRegistry",
+          "objectTypeApiName": "BlueprintRegistry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiCloudItonamiApex",
-    "description": "Ontology for the Cloudflare Workers that own real itonami.cloud hostnames — the public edge of the itonami surface, each independently deployable and isolated from the app tree.",
-    "displayName": "Itonami Apex Edge Workers",
+    "description": "Ontology for the Cloudflare Workers that own real itonami.cloud hostnames, governing blueprint registration, dependency isolation, rollback boundaries, and edge-worker lifecycle.",
+    "displayName": "Apex Edge Hosting Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-apex-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

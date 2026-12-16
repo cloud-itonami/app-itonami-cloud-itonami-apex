@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-apex
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.apexedgehosting.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-apex")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2377)
+    (:md/sha256 "16d3701acbcdc54ee872287ead2cf4a12b09606c369b97b8dfd1c2c85660fb0d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "services/agent-edge/README.md")
+    (:md/role :readme)
+    (:md/bytes 4888)
+    (:md/sha256 "887948d20985b9b34f4f55186e08a4a8136abc295d2a57853915aec1f22eed3e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "services/itonami-cloud-webhooks/README.md")
+    (:md/role :readme)
+    (:md/bytes 3497)
+    (:md/sha256 "03b72a7e63f069e19bba0df9adbe86162700a78e62df4552a88f187dc312bf19"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "services/itonami-fleet-dispatch/README.md")
+    (:md/role :readme)
+    (:md/bytes 2978)
+    (:md/sha256 "d168d7a4d25bde67a1d17c2be6cfb01b50be24b817bb66fe72aa6d9fcb466fe0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "services/mcp-edge/README.md")
+    (:md/role :readme)
+    (:md/bytes 1395)
+    (:md/sha256 "87b2dd5a0535a5c447b0f358aabb972c88225e1e81b8cfa2e00760494dfab7e0"))
+
+)
