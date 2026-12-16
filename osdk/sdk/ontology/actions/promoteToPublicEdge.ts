@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteToPublicEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appTreeReferences: {
-      displayName: 'AppTreeReferences';
+    appReferences: {
+      displayName: 'AppReferences';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,29 +53,35 @@ export namespace promoteToPublicEdge {
       nullable: false;
       type: 'string';
     };
-    hostDomain: {
-      displayName: 'HostDomain';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isPublicEdge: {
-      displayName: 'IsPublicEdge';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    language: {
-      displayName: 'Language';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     lastDeployedAt: {
       displayName: 'LastDeployedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rollbackIndependent: {
+      displayName: 'RollbackIndependent';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    sourcePath: {
+      displayName: 'SourcePath';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +104,12 @@ export namespace promoteToPublicEdge {
   };
 
   /**
-   * Validate that a worker has zero app-tree references and mark it as public edge.
+   * Promotes a validated edge worker to the public itonami.cloud surface, assigning a hostname and enabling traffic routing.
    */
   export interface Params {
-    readonly appTreeReferences?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly appReferences: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,13 +121,15 @@ export namespace promoteToPublicEdge {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hostDomain: ActionParam.PrimitiveType<'string'>;
-
-    readonly isPublicEdge?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly language: ActionParam.PrimitiveType<'string'>;
-
     readonly lastDeployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rollbackIndependent: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly sourcePath?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace promoteToPublicEdge {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Validate that a worker has zero app-tree references and mark it as public edge.
+     * Promotes a validated edge worker to the public itonami.cloud surface, assigning a hostname and enabling traffic routing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteToPublicEdge.Params,
@@ -140,22 +156,24 @@ export namespace promoteToPublicEdge {
 }
 
 /**
- * Validate that a worker has zero app-tree references and mark it as public edge.
+ * Promotes a validated edge worker to the public itonami.cloud surface, assigning a hostname and enabling traffic routing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [appTreeReferences]
+ * @param {ActionParam.PrimitiveType<"integer">} appReferences
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hostDomain
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublicEdge]
- * @param {ActionParam.PrimitiveType<"string">} language
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastDeployedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} rollbackIndependent
+ * @param {ActionParam.PrimitiveType<"string">} [sourcePath]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workerName
@@ -163,7 +181,7 @@ export namespace promoteToPublicEdge {
 export interface promoteToPublicEdge extends ActionDefinition<promoteToPublicEdge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteToPublicEdge';
-    description: 'Validate that a worker has zero app-tree references and mark it as public edge.';
+    description: 'Promotes a validated edge worker to the public itonami.cloud surface, assigning a hostname and enabling traffic routing.';
     displayName: 'Promote to Public Edge';
     modifiedEntities: {
       EdgeWorker: {

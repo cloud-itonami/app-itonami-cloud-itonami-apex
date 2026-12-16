@@ -18,18 +18,22 @@ import type {
 export namespace RollbackBoundary {
   export type PropertyKeys =
     | 'boundaryScope'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enforcedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'sharedDependencies'
+    | 'isolationVerified'
+    | 'lastAuditAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rollbackLatencyMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly isolatedWorkers: EdgeWorker.ObjectSet;
+    readonly guardedWorker: $SingleLinkAccessor<EdgeWorker>;
   }
 
   export interface Props {
@@ -42,6 +46,12 @@ export namespace RollbackBoundary {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
@@ -51,12 +61,6 @@ export namespace RollbackBoundary {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EnforcedAt'
-     */
-    readonly enforcedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -78,9 +82,33 @@ export namespace RollbackBoundary {
     /**
      *   property status: active
      *
-     *   display name: 'SharedDependencies'
+     *   display name: 'IsolationVerified'
      */
-    readonly sharedDependencies: $PropType['integer'] | undefined;
+    readonly isolationVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastAuditAt'
+     */
+    readonly lastAuditAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackLatencyMs'
+     */
+    readonly rollbackLatencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +151,7 @@ export interface RollbackBoundary extends $ObjectTypeDefinition {
     strictProps: RollbackBoundary.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RollbackBoundary';
-    description: 'The isolation boundary ensuring each edge worker rolls back independently of the others.';
+    description: 'An isolation boundary ensuring a worker can roll back without affecting sibling workers or the app tree.';
     displayName: 'Rollback Boundary';
     icon: {
       type: 'blueprint';
@@ -132,13 +160,13 @@ export interface RollbackBoundary extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      isolatedWorkers: $ObjectMetadata.Link<EdgeWorker, true>;
+      guardedWorker: $ObjectMetadata.Link<EdgeWorker, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -153,6 +181,12 @@ export interface RollbackBoundary extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -162,12 +196,6 @@ export interface RollbackBoundary extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EnforcedAt'
-       */
-      enforcedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +217,33 @@ export interface RollbackBoundary extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SharedDependencies'
+       *   display name: 'IsolationVerified'
        */
-      sharedDependencies: $PropertyDef<'integer', 'nullable', 'single'>;
+      isolationVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastAuditAt'
+       */
+      lastAuditAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackLatencyMs'
+       */
+      rollbackLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
